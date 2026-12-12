@@ -77,7 +77,7 @@ const AWARDS = [
   { title: 'Erasmus person of the year', votes: { 'Jakub': 13, 'Aoife': 12, 'Lucía': 9 } }
 ];
 // Timeline of the semester. photos: list of paths like 'photos/03-pregame-1.jpg' ('' = empty placeholder).
-// 'text:...' shows words instead of a photo, 'path#60' moves the crop down (0 = top, 100 = bottom), .mp4 plays as a muted looping video. The first photo is the big polaroid, the others fan out next to it (max 4).
+// 'text:...' shows words instead of a photo, 'path#60' moves the crop down (0 = top, 100 = bottom), 'path#fit' shows the whole (portrait) photo or video, .mp4 plays as a muted looping video. The first photo is the big polaroid, the others fan out next to it (max 4).
 const TIMELINE = [
   { date: '24 Aug', month: 'August',    label: 'We landed',                    caption: 'orientation week: strangers, slowly',        photos: ['text:no photos.\nwe were\nstill shy.'] },
   { date: '25 Aug', month: 'August',    label: 'First night out',              caption: 'the first of many',                          photos: ['photos/02-first-night-out.jpg'] },
@@ -90,9 +90,9 @@ const TIMELINE = [
   { date: '22 Oct', month: 'October',   label: 'Žalgiris football',            caption: 'round two in the stands',                    photos: ['photos/09-zalgiris-football.jpg#70'] },
   { date: '29 Oct', month: 'October',   label: 'Halloween',                    caption: 'we cooked. costumes, obviously.',            photos: ['photos/10-halloween.jpg#45'] },
   { date: 'Oct–Nov', month: 'October',  label: 'Side quests',                  caption: 'small groups, separate trips, same chat',    photos: ['photos/11-side-quests-1.jpg', 'photos/11-side-quests-2.jpg', 'photos/11-side-quests-3.jpg#60'] },
-  { date: '11 Nov', month: 'November',  label: 'The bunker night',             caption: 'drone alert. we went underground.',          photos: [''] },
+  { date: '11 Nov', month: 'November',  label: 'The bunker night',             caption: 'drone alert. we went underground.',          photos: ['photos/12-bunker.mp4#fit'] },
   { date: '24 Nov', month: 'November',  label: 'Bowling',                      caption: 'nobody checked the scores. right?',          photos: ['', ''] },
-  { date: '26 Nov', month: 'November',  label: 'Dominik vs. the match',        caption: 'the match lost. the couch won.',             photos: [''] },
+  { date: '26 Nov', month: 'November',  label: 'Dominik vs. the match',        caption: 'the match lost. the couch won.',             photos: ['photos/14-dominik-couch.jpg#fit'] },
   { date: '1 Dec',  month: 'December',  label: 'Farewell dinner',              caption: 'every country brought a national dish',      photos: ['', '', ''] },
   { date: '5 Dec',  month: 'December',  label: 'Dominik & André’s birthday',   caption: 'two cakes, one hangover',                    photos: ['', ''] },
   { date: '12 Dec', month: 'December',  label: 'Tonight',                      caption: 'the last one.',                              photos: ['tonight'] }
@@ -272,11 +272,18 @@ const DOODLES = [
   'M5 80C30 20 60 90 90 30M90 30L70 32M90 30L86 50',
   'M50 8L50 34M84 22L66 42M16 22L34 42M92 60L70 62M8 60L30 62'
 ];
+const media = (src, style) => {
+  const [path, opt] = src.split('#'), y = +opt || 35;
+  return /\.(mp4|webm)$/i.test(path)
+    ? `<video src="${esc(path)}" autoplay muted loop playsinline style="width:100%;height:100%;object-position:center ${y}%;display:block;${style}"></video>`
+    : `<img src="${esc(path)}" alt="" style="width:100%;height:100%;object-position:center ${y}%;display:block;${style}">`;
+};
 const photoBox = src => src === 'tonight' || src.startsWith('text:')
   ? `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;background:#111;color:#FFE14D;padding:30px"><div class="big" style="font-size:64px;line-height:1;white-space:pre-line">${src === 'tonight' ? 'this one\nwe take\ntogether.' : esc(src.slice(5))}</div></div>`
-  : /\.(mp4|webm)$/i.test(src) ? `<video src="${esc(src)}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`
-  : src ? `<img src="${esc(src.split('#')[0])}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center ${+(src.split('#')[1] || 35)}%;display:block">`
-  : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`;
+  : !src ? `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`
+  : src.endsWith('#fit')
+    ? `<div style="position:relative;width:100%;height:100%;overflow:hidden;background:#111">${media(src, 'position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.7)')}${media(src, 'position:relative;object-fit:contain')}</div>`
+    : media(src, 'object-fit:cover');
 const polaroid = (m, k) => {
   const [x] = tlPts[k], tilt = [-4, 3, -2, 4, -3, 2, -1][k % 7], ph = m.photos || [''];
   const ex = ph.slice(1, 4), solo = ex.length === 1;
