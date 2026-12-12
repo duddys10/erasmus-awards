@@ -86,7 +86,7 @@ const AWARDS = [
   { title: 'Mr. & Mr. Always Late', desc: 'would show up late even to their own party', votes: { 'Martin & Jakub': 15, 'Selina': 1, 'Andre': 1 } },
   { title: 'Best Host', desc: 'the unofficial Erasmus headquarters', votes: { 'Czechoslovakian place': 14, 'Valeria': 2, 'Einosuke': 1 } },
   { title: 'Biggest Surprise', desc: 'nobody expected who they turned out to be', votes: { 'Miky': 3, 'Einosuke': 2, 'Dominik': 2, 'Zuzana': 2, 'Big Tomáš (Kabele)': 2, 'Andulka': 2, 'Jakub': 1, 'Valeria': 1, 'Andrea': 1, 'Martin': 1 } },
-  { title: 'Best Haircut', desc: 'the hair everyone secretly wanted', votes: { 'Big Tomáš (Kabele)': 5, 'Andrea': 2, 'Valeria': 2, 'Bára': 2, 'Liuba': 2, 'Martin': 1, 'Selina': 1, 'Einosuke': 1, 'Jakub': 1 } },
+  { title: 'Best Haircut', desc: 'the hair everyone secretly wanted', egg: { name: 'Big Tomáš (Kabele)', photo: 'photos/haircut-winner.jpg' }, votes: { 'Big Tomáš (Kabele)': 5, 'Andrea': 2, 'Valeria': 2, 'Bára': 2, 'Liuba': 2, 'Martin': 1, 'Selina': 1, 'Einosuke': 1, 'Jakub': 1 } },
   { title: 'Crush of Erasmus (F)', desc: 'made the most hearts skip a beat', votes: { 'Zuzana': 9, 'Selina': 3, 'Valeria': 2, 'Bára': 2, 'Andulka': 1 } },
   { title: 'Crush of Erasmus (M)', desc: 'made the most hearts skip a beat', votes: { 'Dominik': 4, 'Martin': 3, 'Small Tomáš (Messi)': 3, 'Einosuke': 3, 'Jakub': 2, 'Andrea': 1, 'Big Tomáš (Kabele)': 1 } },
   { title: 'Miss Erasmus', desc: 'the queen of the whole exchange', votes: { 'Valeria': 9, 'Zuzana': 5, 'Selina': 3 } },
@@ -137,6 +137,33 @@ const avatar = (name, size, i) => {
   const inner = p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span class="big" style="font-size:${size * .42}px">${esc(name.slice(0, 1))}</span>`;
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;border:5px solid #111;background:${c};display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto">${inner}</div>`;
 };
+
+/* ---------- egg reveal (Best Haircut) ---------- */
+const EGG = 'M50 4C78 4 96 50 96 74C96 100 76 116 50 116C24 116 4 100 4 74C4 50 22 4 50 4Z';
+const eggAvatar = (photo, size) => `<style>
+  @keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+  @keyframes topoff{to{transform:translate(-70px,-160px) rotate(-40deg);opacity:0}}
+  @keyframes botoff{to{transform:translate(60px,140px) rotate(25deg);opacity:0}}
+  @keyframes headpop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
+  .egg{animation:wob .8s 1s 2 ease-in-out;transform-origin:50% 90%}
+  .egg .crk{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .3s 2.6s forwards,gone .1s 3s forwards}
+  @keyframes gone{to{opacity:0}}
+  @keyframes natin{0%{opacity:1;transform:scale(0) rotate(-30deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+  .egg .top{animation:topoff .6s 3s forwards;transform-box:fill-box;transform-origin:center}
+  .egg .bot{animation:botoff .6s 3s forwards;transform-box:fill-box;transform-origin:center}
+  .head{transform:scale(0);animation:headpop .7s 3.1s cubic-bezier(.2,1.4,.4,1) forwards}
+  .nat{opacity:0;animation:natin .5s 3.8s cubic-bezier(.2,1.4,.4,1) forwards}
+</style>
+<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto">
+  <div class="head" style="position:absolute;inset:0;border-radius:50%;border:5px solid #111;overflow:hidden;background:#FFE14D"><img src="${esc(photo)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+  <svg class="egg" viewBox="-10 -10 120 140" style="position:absolute;inset:-20px;width:${size + 40}px;height:${size + 40}px;overflow:visible" aria-hidden="true">
+    <defs><clipPath id="eT"><path d="M-20 -20H120V58L88 70 72 54 54 72 36 54 18 70 0 56-20 60Z"/></clipPath><clipPath id="eB"><path d="M-20 60L0 56 18 70 36 54 54 72 72 54 88 70 120 58V140H-20Z"/></clipPath></defs>
+    <g class="top" clip-path="url(#eT)"><path d="${EGG}" fill="#FFF4DC" stroke="#111" stroke-width="4"/><ellipse cx="34" cy="34" rx="8" ry="14" fill="#fff" transform="rotate(25 34 34)"/></g>
+    <g class="bot" clip-path="url(#eB)"><path d="${EGG}" fill="#FFF4DC" stroke="#111" stroke-width="4"/></g>
+    <path class="crk" pathLength="1" d="M4 58L18 70 36 54 54 72 72 54 88 70 96 60" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  </svg>
+  <div class="hand nat" style="position:absolute;right:-150px;bottom:-10px;font-size:34px;background:#fff;border:4px solid #111;padding:4px 16px;--r:-8deg;white-space:nowrap">100% natural</div>
+</div>`;
 
 /* ---------- scenes ---------- */
 const inTeam = (n, w) => w === n || (TEAMS[w] && TEAMS[w].members.includes(n));
@@ -251,7 +278,7 @@ const render = {
     <div style="position:absolute;left:0;right:0;top:70px;text-align:center"><div class="card" style="display:inline-block;padding:12px 30px;font-size:30px;font-weight:700;--r:-2deg;animation:pop .5s both">${esc(r.title)}</div></div>
     <div style="position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:60px">
       ${names.map((n, j) => `<div class="card" style="padding:50px 80px 46px;text-align:center;--r:${j % 2 ? 2 : -2}deg;animation:pop .9s ${.1 + j * .2}s cubic-bezier(.2,1.4,.4,1) both">
-        ${avatar(n, 300, i + j)}
+        ${r.egg && r.egg.name === n ? eggAvatar(r.egg.photo, 300) : avatar(n, 300, i + j)}
         <div class="big" style="font-size:${fitPx(n, names.length > 1 ? 640 : 1300, names.length > 1 ? 100 : 140)}px;margin-top:26px">${esc(n)}</div>${TEAMS[n] ? `<div class="hand" style="font-size:34px;margin-top:10px">${esc(TEAMS[n].sub)}</div>` : ''}
       </div>`).join('')}
     </div>
@@ -474,6 +501,7 @@ const go = n => {
     });
   });
   if (s.t === 'drum') roulette();
+  if (s.t === 'win' && results[s.i].egg) setTimeout(() => { if (cur === n) burst(220, 700); }, 3150);
   if (s.t === 'win') { burst(260); setTimeout(() => burst(160), 450); }
   if (s.t === 'outro') { rain = true; burst(200); }
 };
