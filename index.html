@@ -63,12 +63,12 @@ const COUNTRIES = [
   { country: 'Japan',    lat: 35.7, lng: 139.7, people: ['Einosuke'], label: [1870, 520, 'end'] },
   { country: 'Mexico',   lat: 19.4, lng: -99.1, people: ['Andre'], label: [60, 830, 'start'] }
 ];
-// Portraits used on nominee and winner cards.
+// Portraits shown on the winner card only.
 const PHOTOS = { 'Valeria': 'photos/face-valeria.jpg', 'Zuzana': 'photos/face-zuzana.jpg', 'Dominik': 'photos/face-dominik.jpg', 'Einosuke': 'photos/face-einosuke.jpg', 'Miky': 'photos/face-miky.jpg' };
 const PEOPLE = COUNTRIES.flatMap(c => c.people.map(name => ({ name, country: c.country, lat: c.lat, lng: c.lng })));
 
 // Results from Google Forms (17 votes). Order = order of the ceremony, the last one is the big finale.
-// toast: a 'we all take a shot' slide after it. late: the winners show up late on their own slide.
+// toast: [small line, big line] adds a 'we all drink' slide after it. late: the winners show up late on their own slide.
 // reveal: { type: 'egg' | 'water' | 'gift', name, photo, tag } hides the winner in an object that opens.
 // clip: optional bonus (wide: true for landscape photos) video or photo shown after the results ({ src, caption }).
 // winners: optional, overrides the top vote (used for duos / groups). TEAMS lists who is in a duo or group.
@@ -78,7 +78,7 @@ const TEAMS = {
   'Martin & Jakub': { members: ['Martin', 'Jakub'], sub: 'always late, always together' }
 };
 const AWARDS = [
-  { title: "Shot o'Clock", desc: 'always the one ordering the next round', clip: { src: 'photos/clip-martin-fire.mp4', caption: 'Martin, literally on fire.' }, toast: true, votes: { 'Martin': 14, 'Dominik': 2, 'Big Tomáš (Kabele)': 1 } },
+  { title: "Shot o'Clock", desc: 'always the one ordering the next round', clip: { src: 'photos/clip-martin-fire.mp4', caption: 'Martin, literally on fire.' }, toast: ['to honour our winner…', 'everybody takes a shot.'], votes: { 'Martin': 14, 'Dominik': 2, 'Big Tomáš (Kabele)': 1 } },
   { title: 'Erasmus Nerd', desc: 'the only one who actually studied', clip: { src: 'photos/clip-selina.mp4', caption: 'flexible schedule: library by day, limbo by night.' }, votes: { 'Selina': 5, 'Einosuke': 4, 'Andrea': 3, 'Bára': 2, 'Valeria': 2, 'Miky': 1 } },
   { title: 'Travel Addict', desc: 'more weekends abroad than at home', votes: { 'Dominik': 9, 'Einosuke': 8 } },
   { title: 'Masterchef Erasmus', desc: 'cooked something other than pasta with ketchup', clip: { src: 'photos/clip-masterchef.mp4', caption: 'Bára & Andulka, in the kitchen.' }, votes: { 'Andrea': 6, 'Bára': 6, 'Big Tomáš (Kabele)': 2, 'Andulka': 2, 'Martin': 1 }, winners: ['Bára & Andulka', 'Andrea'] },
@@ -90,7 +90,7 @@ const AWARDS = [
   { title: 'Best Host', desc: 'the unofficial Erasmus headquarters', clip: { src: 'photos/clip-best-host.jpg', caption: 'HQ. every. single. night.', wide: true }, votes: { 'Czechoslovakian place': 14, 'Valeria': 2, 'Einosuke': 1 } },
   { title: 'Biggest Surprise', desc: 'nobody expected who they turned out to be', reveal: { type: 'gift', name: 'Miky', photo: 'photos/face-miky.jpg', tag: 'quiet in September. legend by December.' }, votes: { 'Miky': 3, 'Einosuke': 2, 'Dominik': 2, 'Zuzana': 2, 'Big Tomáš (Kabele)': 2, 'Andulka': 2, 'Jakub': 1, 'Valeria': 1, 'Andrea': 1, 'Martin': 1 } },
   { title: 'Best Haircut', desc: 'the hair everyone secretly wanted', reveal: { type: 'egg', name: 'Big Tomáš (Kabele)', photo: 'photos/haircut-winner.jpg' }, votes: { 'Big Tomáš (Kabele)': 5, 'Andrea': 2, 'Valeria': 2, 'Bára': 2, 'Liuba': 2, 'Martin': 1, 'Selina': 1, 'Einosuke': 1, 'Jakub': 1 } },
-  { title: 'Crush of Erasmus (F)', desc: 'made the most hearts skip a beat', votes: { 'Zuzana': 9, 'Selina': 3, 'Valeria': 2, 'Bára': 2, 'Andulka': 1 } },
+  { title: 'Crush of Erasmus (F)', desc: 'made the most hearts skip a beat', toast: ['just the way she’d want it…', 'everybody, a toast to Zuzana!'], votes: { 'Zuzana': 9, 'Selina': 3, 'Valeria': 2, 'Bára': 2, 'Andulka': 1 } },
   { title: 'Crush of Erasmus (M)', desc: 'made the most hearts skip a beat', votes: { 'Dominik': 4, 'Martin': 3, 'Small Tomáš (Messi)': 3, 'Einosuke': 3, 'Jakub': 2, 'Andrea': 1, 'Big Tomáš (Kabele)': 1 } },
   { title: 'Miss Erasmus', desc: 'the queen of the whole exchange', votes: { 'Valeria': 9, 'Zuzana': 5, 'Selina': 3 } },
   { title: 'Mister Erasmus', desc: 'her male counterpart', votes: { 'Dominik': 7, 'Jakub': 3, 'Small Tomáš (Messi)': 3, 'Martin': 2, 'Big Tomáš (Kabele)': 1, 'Miky': 1 } }
@@ -134,10 +134,10 @@ const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); s
 addEventListener('resize', fit); fit();
 
 /* ---------- avatars ---------- */
-const avatar = (name, size, i) => {
+const avatar = (name, size, i, withPhoto) => {
   if (TEAMS[name]) { const m = TEAMS[name].members, k = m.length > 2 ? .5 : .62; return `<div style="display:flex;justify-content:center">${m.map((x, j) => `<div style="margin-left:${j ? -size * k * .28 : 0}px">${avatar(x, Math.round(size * k), i + j)}</div>`).join('')}</div>`; }
   const p = person(name), c = COLORS[i % 4];
-  const inner = p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span class="big" style="font-size:${size * .42}px">${esc(name.slice(0, 1))}</span>`;
+  const inner = withPhoto && p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span class="big" style="font-size:${size * .42}px">${esc(name.slice(0, 1))}</span>`;
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;border:5px solid #111;background:${c};display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto">${inner}</div>`;
 };
 
@@ -315,7 +315,7 @@ const render = {
     <div style="position:absolute;left:0;right:0;top:70px;text-align:center;${late ? 'opacity:0;animation:fadein .3s 3.3s forwards' : ''}"><div class="card" style="display:inline-block;padding:12px 30px;font-size:30px;font-weight:700;--r:-2deg;animation:pop .5s ${ld}s both">${esc(r.title)}</div></div>
     <div style="position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:60px">
       ${names.map((n, j) => `<div class="card" style="padding:50px 80px 46px;text-align:center;--r:${j % 2 ? 2 : -2}deg;animation:${late ? `flyin 1s ${ld + j * .2}s cubic-bezier(.2,1.3,.4,1) both` : `pop .9s ${.1 + j * .2}s cubic-bezier(.2,1.4,.4,1) both`}">
-        ${r.reveal && r.reveal.name === n ? revealAvatar(r.reveal, 300) : avatar(n, 300, i + j)}
+        ${r.reveal && r.reveal.name === n ? revealAvatar(r.reveal, 300) : avatar(n, 300, i + j, true)}
         <div class="big" style="font-size:${fitPx(n, names.length > 1 ? 640 : 1300, names.length > 1 ? 100 : 140)}px;margin-top:26px;${r.reveal && r.reveal.name === n ? 'opacity:0;animation:up .6s 3.3s forwards' : ''}">${esc(n)}</div>${r.reveal && r.reveal.name === n && r.reveal.tag ? `<div class="hand" style="font-size:34px;margin-top:12px;opacity:0;animation:up .6s 3.7s forwards">${esc(r.reveal.tag)}</div>` : ''}${TEAMS[n] ? `<div class="hand" style="font-size:34px;margin-top:10px">${esc(TEAMS[n].sub)}</div>` : ''}
       </div>`).join('')}
     </div>
@@ -339,8 +339,8 @@ const render = {
     const cheers = [['Na zdravie!', 'Slovakia'], ['Na zdraví!', 'Czechia'], ['Prost!', 'Germany & Austria'], ['Kanpai!', 'Japan'], ['Noroc!', 'Romania'], ['¡Salud!', 'Mexico'], ['Salute!', 'Italy'], ['Į sveikatą!', 'Lithuania']];
     const pos = [[150, 330], [1450, 300], [210, 560], [1500, 540], [130, 790], [1470, 780], [560, 900], [1060, 900]];
     return `<div style="position:absolute;left:0;right:0;top:60px;text-align:center">
-        <div class="hand" style="font-size:58px;animation:up .6s both">to honour our winner…</div>
-        <div class="big" style="font-size:120px;color:#fff;margin-top:10px;animation:up .7s .5s both">everybody takes a shot.</div>
+        <div class="hand" style="font-size:58px;animation:up .6s both">${esc(results[i].toast[0])}</div>
+        <div class="big" style="font-size:${fitPx(results[i].toast[1], 1800, 120)}px;color:#fff;margin-top:10px;animation:up .7s .5s both">${esc(results[i].toast[1])}</div>
       </div>
       <svg viewBox="0 0 200 260" style="position:absolute;left:810px;top:330px;width:300px;height:390px;overflow:visible;animation:pop .7s 1s both" aria-hidden="true">
         <defs><clipPath id="glass"><path d="M30 20H170L150 240H50Z"/></clipPath></defs>
