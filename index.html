@@ -81,7 +81,7 @@ const AWARDS = [
 const TIMELINE = [
   { date: '24 Aug', month: 'August',    label: 'We landed',                    caption: 'orientation week: strangers, slowly',        photos: ['text:no photos.\nwe were\nstill shy.'] },
   { date: '25 Aug', month: 'August',    label: 'First night out',              caption: 'the first of many',                          photos: ['photos/02-first-night-out.jpg'] },
-  { date: '26 Aug', month: 'August',    label: 'First party',                  caption: 'it all started with a pregame at ours',      photos: ['', '', '', ''] },
+  { date: '26 Aug', month: 'August',    label: 'First party',                  caption: 'it all started with a pregame at ours',      photos: ['photos/03-first-party-1.jpg', 'photos/03-first-party-2.jpg'] },
   { date: '29 Aug', month: 'August',    label: 'Trip to Vilnius',              caption: 'our first trip together',                    photos: ['', ''] },
   { date: '1 Sep',  month: 'September', label: 'International night',          caption: 'we presented our countries. then karaoke.', photos: ['', '', ''] },
   { date: '12 Sep', month: 'September', label: 'Pride & ESN barbecue',         caption: 'sun, sausages and rainbows',                 photos: ['', ''] },
@@ -278,7 +278,8 @@ const photoBox = src => src === 'tonight' || src.startsWith('text:')
   : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`;
 const polaroid = (m, k) => {
   const [x] = tlPts[k], tilt = [-4, 3, -2, 4, -3, 2, -1][k % 7], ph = m.photos || [''];
-  const extras = ph.slice(1, 4).map((src, j) => `<div class="mini" style="left:${560 + (j % 2) * 40}px;top:${-20 + j * 225}px;--mt:${[7, -6, 5][j]}deg;animation-delay:${1.9 + j * .45}s"><div style="height:200px;border:3px solid #111;overflow:hidden">${photoBox(src)}</div></div>`).join('');
+  const ex = ph.slice(1, 4), solo = ex.length === 1;
+  const extras = ex.map((src, j) => `<div class="mini" style="left:${solo ? 540 : 560 + (j % 2) * 40}px;top:${solo ? 150 : -20 + j * 225}px;${solo ? 'width:400px;' : ''}--mt:${solo ? 6 : [7, -6, 5][j]}deg;animation-delay:${1.9 + j * .45}s"><div style="height:${solo ? 290 : 200}px;border:3px solid #111;overflow:hidden">${photoBox(src)}</div></div>`).join('');
   return `<div class="pol" data-k="${k}" style="left:${x - 290 - (ph.length > 1 ? 120 : 0)}px;top:${k % 2 ? 120 : 70}px;--tilt:${tilt}deg">
     <div class="tape" style="transform:rotate(${-tilt * 1.6}deg)"></div>
     <div class="card" style="border-radius:10px;padding:22px 22px 0">
