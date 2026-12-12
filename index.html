@@ -93,7 +93,7 @@ const AWARDS = [
   { title: 'Crush of Erasmus (F)', desc: 'made the most hearts skip a beat', toast: ['just the way she’d want it…', 'everybody, a toast to Zuzana!'], votes: { 'Zuzana': 9, 'Selina': 3, 'Valeria': 2, 'Bára': 2, 'Andulka': 1 } },
   { title: 'Crush of Erasmus (M)', desc: 'made the most hearts skip a beat', votes: { 'Dominik': 4, 'Martin': 3, 'Small Tomáš (Messi)': 3, 'Einosuke': 3, 'Jakub': 2, 'Andrea': 1, 'Big Tomáš (Kabele)': 1 } },
   { title: 'Miss Erasmus', desc: 'the queen of the whole exchange', votes: { 'Valeria': 9, 'Zuzana': 5, 'Selina': 3 } },
-  { title: 'Mister Erasmus', desc: 'her male counterpart', votes: { 'Dominik': 7, 'Jakub': 3, 'Small Tomáš (Messi)': 3, 'Martin': 2, 'Big Tomáš (Kabele)': 1, 'Miky': 1 } }
+  { title: 'Mister Erasmus', desc: 'her male counterpart', toast: ['one last shot…', 'to the best semester of our lives.'], votes: { 'Dominik': 7, 'Jakub': 3, 'Small Tomáš (Messi)': 3, 'Martin': 2, 'Big Tomáš (Kabele)': 1, 'Miky': 1 } }
 ];
 // Timeline of the semester. photos: list of paths like 'photos/03-pregame-1.jpg' ('' = empty placeholder).
 // 'text:...' shows words instead of a photo, 'path#60' moves the crop down (0 = top, 100 = bottom), 'path#fit' shows the whole (portrait) photo or video, .mp4 plays as a muted looping video. The first photo is the big polaroid, the others fan out next to it (max 4).
@@ -209,6 +209,9 @@ const sub = n => TEAMS[n] ? TEAMS[n].sub : '';
 const scenes = [{ t: 'intro' }, { t: 'map' }, { t: 'tlTitle' }];
 scenes.push({ t: 'tl' });
 results.forEach((r, i) => [...['cat', 'noms', 'drum', 'win', 'res'], ...(r.clip ? ['clip'] : []), ...(r.toast ? ['toast'] : [])].forEach(t => scenes.push({ t, i })));
+// Group photo at the end, then the 'wait, that's not right' crossing-out. Marks are positions in the photo (1320 × 717): [x, y, 'x' | '/'].
+const GROUP = { photo: 'photos/group.jpg', w: 1320, h: 717, marks: [[306, 138, 'x'], [409, 205, '/'], [796, 205, 'x'], [866, 242, 'x']] };
+scenes.push({ t: 'group' }, { t: 'groupx' });
 scenes.push({ t: 'outro' });
 
 const mapSvg = (opts = {}) => {
@@ -366,6 +369,30 @@ const render = {
         <div class="big" style="font-size:${W ? 84 : 110}px;color:#fff;margin-top:24px;animation:up .7s .6s both">${esc(c.caption)}</div>
       </div>`;
   },
+  group: (i, cross) => {
+    const W = 1400, H = Math.round(W * GROUP.h / GROUP.w);
+    const marks = cross ? GROUP.marks.map(([x, y, k], j) => {
+      const d = 1 + j * .7, r = 46;
+      const strokes = k === 'x' ? [`M${x - r} ${y - r}L${x + r} ${y + r}`, `M${x + r} ${y - r}L${x - r} ${y + r}`] : [`M${x + r * .6} ${y - r}L${x - r * .6} ${y + r}`];
+      return strokes.map((p, q) => `<path d="${p}" pathLength="1" fill="none" stroke="#E2232B" stroke-width="16" stroke-linecap="round" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw .25s ${d + q * .25}s forwards"/>`).join('')
+        + (k === '/' ? `<text x="${x + 50}" y="${y - 40}" font-family="Permanent Marker" font-size="34" fill="#E2232B" style="opacity:0;animation:up .3s ${d + .4}s forwards">half</text>` : '');
+    }).join('') : '';
+    const done = 1 + GROUP.marks.length * .7 + .3;
+    return `<div style="position:absolute;left:0;right:0;top:40px;text-align:center">
+        ${cross ? `<div class="big" style="font-size:110px;color:#fff;animation:up .6s both">wait… that’s not right.</div>`
+          : `<div class="hand" style="font-size:52px;animation:up .6s both">from all of us, to all of us</div><div class="big" style="font-size:110px;color:#fff;animation:up .7s .3s both">thank you.</div>`}
+      </div>
+      <div class="card" style="position:absolute;left:${(1920 - W - 40) / 2}px;top:${cross ? 210 : 250}px;width:${W + 40}px;padding:20px;border-radius:12px;--r:${cross ? -1 : 1}deg;animation:${cross ? 'none;transform:rotate(-1deg)' : 'pop .8s .5s cubic-bezier(.2,1.3,.4,1) both'}">
+        <div style="position:relative;width:${W}px;height:${H}px;border:4px solid #111;overflow:hidden">
+          <img src="${esc(GROUP.photo)}" alt="" style="width:100%;height:100%;display:block">
+          <svg viewBox="0 0 ${GROUP.w} ${GROUP.h}" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">${marks}</svg>
+        </div>
+      </div>
+      ${cross ? `<div class="card" style="position:absolute;right:90px;bottom:50px;padding:16px 30px;background:#FFE14D;--r:-4deg;animation:pop .6s ${done}s cubic-bezier(.2,1.4,.4,1) both">
+        <div class="hand" style="font-size:44px">some of you stopped hanging out with us.</div>
+        <div style="font-size:24px;font-weight:700;margin-top:4px">(you know who you are)</div></div>` : ''}`;
+  },
+  groupx: i => render.group(i, true),
   outro: () => `<div style="position:absolute;inset:0;opacity:.45">${mapSvg({ fast: true })}</div>
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
       <div class="big" style="font-size:230px;color:#fff;text-shadow:10px 10px 0 #111;animation:up 1s .8s both">see you</div>
@@ -555,7 +582,7 @@ const go = n => {
     requestAnimationFrame(tlStart);
     return;
   }
-  stage.style.background = s.t === 'toast' ? '#FF6A2B' : s.t === 'clip' ? '#111' : s.t === 'tlTitle' ? '#FF6A2B' : s.t === 'map' || s.t === 'intro' || s.t === 'outro' ? '#2340FF' : s.t === 'drum' ? '#111' : BGS[s.i % BGS.length];
+  stage.style.background = s.t === 'group' || s.t === 'groupx' ? '#2340FF' : s.t === 'toast' ? '#FF6A2B' : s.t === 'clip' ? '#111' : s.t === 'tlTitle' ? '#FF6A2B' : s.t === 'map' || s.t === 'intro' || s.t === 'outro' ? '#2340FF' : s.t === 'drum' ? '#111' : BGS[s.i % BGS.length];
   sceneEl.innerHTML = render[s.t](s.i);
   const smp = document.getElementById('sample'); if (smp) smp.style.display = s.t === 'map' || s.t === 'outro' ? '' : 'none';
   document.getElementById('bar').style.width = (n / (scenes.length - 1) * 100) + '%';
