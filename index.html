@@ -76,17 +76,28 @@ const AWARDS = [
   { title: 'The group mom', votes: { 'Zuzana': 17, 'Inês': 6, 'Marta': 5 } },
   { title: 'Erasmus person of the year', votes: { 'Jakub': 13, 'Aoife': 12, 'Lucía': 9 } }
 ];
-// Timeline of the semester. photo: relative path like 'photos/arrival.jpg' (empty = placeholder). Sample moments below.
+// Timeline of the semester. photos: list of paths like 'photos/03-pregame-1.jpg' ('' = empty placeholder).
+// The first photo is the big polaroid, the others fan out next to it (max 4).
 const TIMELINE = [
-  { month: 'September', label: 'Arrival day', caption: 'strangers with way too much luggage', photo: '' },
-  { month: 'September', label: 'First night out', caption: '“just one drink”', photo: '' },
-  { month: 'October',   label: 'First trip together', caption: 'nine hours on a bus. worth it.', photo: '' },
-  { month: 'October',   label: 'Halloween', caption: 'best costume is still disputed', photo: '' },
-  { month: 'November',  label: 'The night we don’t talk about', caption: 'you know which one', photo: '' },
-  { month: 'December',  label: 'First snow', caption: 'half of us had never seen this much', photo: '' },
-  { month: 'December',  label: 'Last night out', caption: 'tonight.', photo: '' }
+  { date: '24 Aug', month: 'August',    label: 'We landed',                    caption: 'orientation week: strangers, slowly',        photos: [''] },
+  { date: '25 Aug', month: 'August',    label: 'First night out',              caption: 'the first of many',                          photos: [''] },
+  { date: '26 Aug', month: 'August',    label: 'First party',                  caption: 'it all started with a pregame at ours',      photos: ['', '', '', ''] },
+  { date: '29 Aug', month: 'August',    label: 'Trip to Vilnius',              caption: 'our first trip together',                    photos: ['', ''] },
+  { date: '1 Sep',  month: 'September', label: 'International night',          caption: 'we presented our countries. then karaoke.', photos: ['', '', ''] },
+  { date: '12 Sep', month: 'September', label: 'Pride & ESN barbecue',         caption: 'sun, sausages and rainbows',                 photos: ['', ''] },
+  { date: '27 Sep', month: 'September', label: 'Žalgiris game',                caption: 'louder than any party',                      photos: [''] },
+  { date: '20 Oct', month: 'October',   label: 'Supplies from home',           caption: 'imported by Jakub & Martin',                 photos: [''] },
+  { date: '22 Oct', month: 'October',   label: 'Žalgiris football',            caption: 'round two in the stands',                    photos: [''] },
+  { date: '29 Oct', month: 'October',   label: 'Halloween',                    caption: 'best costume is still disputed',             photos: ['', '', ''] },
+  { date: 'Oct–Nov', month: 'October',  label: 'Side quests',                  caption: 'small groups, separate trips, same chat',    photos: ['', '', '', ''] },
+  { date: '11 Nov', month: 'November',  label: 'The bunker night',             caption: 'drone alert. we went underground.',          photos: [''] },
+  { date: '24 Nov', month: 'November',  label: 'Bowling',                      caption: 'nobody checked the scores. right?',          photos: ['', ''] },
+  { date: '26 Nov', month: 'November',  label: 'Dominik vs. the match',        caption: 'the match lost. the couch won.',             photos: [''] },
+  { date: '1 Dec',  month: 'December',  label: 'Farewell dinner',              caption: 'every country brought a national dish',      photos: ['', '', ''] },
+  { date: '5 Dec',  month: 'December',  label: 'Dominik & André’s birthday',   caption: 'two cakes, one hangover',                    photos: ['', ''] },
+  { date: '12 Dec', month: 'December',  label: 'Tonight',                      caption: 'the last one.',                              photos: ['tonight'] }
 ];
-const MONTH_BG = { September: '#2BD67B', October: '#FF6A2B', November: '#FF5FA2', December: '#2340FF' };
+const MONTH_BG = { August: '#FFE14D', September: '#2BD67B', October: '#FF6A2B', November: '#FF5FA2', December: '#2340FF' };
 /* ======================================================== */
 
 const SHOW_SAMPLE_LABEL = true; // set false once your real data is in
@@ -247,7 +258,7 @@ const render = {
 
 
 /* ---------- timeline (continuous flight) ---------- */
-const GAP = 1000, X0 = 1500;
+const GAP = 1150, X0 = 1500;
 const tlPts = TIMELINE.map((m, k) => [X0 + k * GAP, k % 2 ? 930 : 860]);
 const X_END = X0 + TIMELINE.length * GAP + 1400;
 const tlPathD = (() => {
@@ -261,18 +272,22 @@ const DOODLES = [
   'M5 80C30 20 60 90 90 30M90 30L70 32M90 30L86 50',
   'M50 8L50 34M84 22L66 42M16 22L34 42M92 60L70 62M8 60L30 62'
 ];
+const photoBox = src => src === 'tonight'
+  ? `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;background:#111;color:#FFE14D;padding:30px"><div class="big" style="font-size:64px;line-height:1">this one<br>we take<br>together.</div></div>`
+  : src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
+  : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`;
 const polaroid = (m, k) => {
-  const ph = m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
-    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`;
-  const [x] = tlPts[k], tilt = [-4, 3, -2, 4, -3, 2, -1][k % 7], dc = COLORS[k % 4] === '#FFFFFF' ? '#111' : '#111';
-  return `<div class="pol" data-k="${k}" style="left:${x - 290}px;top:${k % 2 ? 120 : 70}px;--tilt:${tilt}deg">
+  const [x] = tlPts[k], tilt = [-4, 3, -2, 4, -3, 2, -1][k % 7], ph = m.photos || [''];
+  const extras = ph.slice(1, 4).map((src, j) => `<div class="mini" style="left:${560 + (j % 2) * 40}px;top:${-20 + j * 225}px;--mt:${[7, -6, 5][j]}deg;animation-delay:${1.9 + j * .45}s"><div style="height:200px;border:3px solid #111;overflow:hidden">${photoBox(src)}</div></div>`).join('');
+  return `<div class="pol" data-k="${k}" style="left:${x - 290 - (ph.length > 1 ? 120 : 0)}px;top:${k % 2 ? 120 : 70}px;--tilt:${tilt}deg">
     <div class="tape" style="transform:rotate(${-tilt * 1.6}deg)"></div>
     <div class="card" style="border-radius:10px;padding:22px 22px 0">
-      <div style="position:relative;height:410px;border:4px solid #111;overflow:hidden"><div class="photo" style="width:100%;height:100%">${ph}</div><div class="flash"></div></div>
-      <div style="padding:18px 6px 24px"><div class="big lab" style="font-size:50px;line-height:1">${esc(m.label)}</div><div class="hand cap" style="font-size:31px;margin-top:10px;white-space:nowrap">${esc(m.caption)}</div></div>
+      <div style="position:relative;height:410px;border:4px solid #111;overflow:hidden"><div class="photo" style="width:100%;height:100%">${photoBox(ph[0])}</div><div class="flash"></div></div>
+      <div style="padding:18px 6px 24px"><div class="big lab" style="font-size:48px;line-height:1">${esc(m.label)}</div><div class="hand cap" style="font-size:29px;margin-top:10px;white-space:nowrap">${esc(m.caption)}</div></div>
     </div>
-    <div class="stamp">${esc(m.month.slice(0, 3).toUpperCase())}<br>2026</div>
-    <svg class="doodle" viewBox="0 0 100 100" style="position:absolute;width:130px;height:130px;${k % 2 ? 'left:-110px;top:40px' : 'right:-120px;top:-40px'}" aria-hidden="true"><path d="${DOODLES[k % 4]}" pathLength="1" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="stamp">${esc(m.date.toUpperCase()).replace(' ', '<br>')}</div>
+    ${extras}
+    <svg class="doodle" viewBox="0 0 100 100" style="position:absolute;width:130px;height:130px;left:-120px;top:${k % 2 ? 60 : -30}px" aria-hidden="true"><path d="${DOODLES[k % 4]}" pathLength="1" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>`;
 };
 const tlStrip = () => {
@@ -289,8 +304,11 @@ const tlStrip = () => {
     .pol .lab,.pol .cap,.pol .stamp{opacity:0}
     .pol.in .lab{animation:up .55s 1.2s both}
     .pol.in .cap{animation:write 1.3s 1.6s steps(30) both}
-    .pol .stamp{position:absolute;right:-40px;bottom:120px;width:130px;height:130px;border:5px solid #E23A2B;border-radius:50%;color:#E23A2B;font:700 26px/1.15 'Space Mono',monospace;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.6)}
+    .pol .stamp{position:absolute;left:-46px;top:300px;z-index:3;width:130px;height:130px;border:5px solid #E23A2B;border-radius:50%;color:#E23A2B;font:700 26px/1.15 'Space Mono',monospace;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.6)}
     .pol.in .stamp{animation:stamp .35s 2.3s both}
+    .mini{position:absolute;width:290px;padding:14px 14px 40px;background:#fff;border:4px solid #111;border-radius:8px;box-shadow:8px 8px 0 #111;opacity:0;z-index:1}
+    .pol.in .mini{animation:minidrop .7s cubic-bezier(.2,1.4,.45,1) both}
+    @keyframes minidrop{0%{opacity:1;transform:translate(500px,-600px) rotate(40deg)}100%{opacity:1;transform:rotate(var(--mt))}}
     .pol .doodle path{stroke-dasharray:1;stroke-dashoffset:1}
     .pol.in .doodle path{animation:draw 1s 2.6s forwards}
     @keyframes drop{0%{opacity:1;transform:translateY(-1000px) rotate(-30deg)}100%{opacity:1;transform:rotate(var(--tilt))}}
@@ -336,7 +354,7 @@ const tlStart = () => {
     const p = sceneEl.querySelector(`.pol[data-k="${k}"]`); p && p.classList.add('in');
     document.getElementById('tlcount').textContent = `${TIMELINE[k].month.toLowerCase()} · ${k + 1} / ${TIMELINE.length}`;
     setTimeout(() => { if (tl && tl.token === token) burstAt(60, 960, 360); }, 1000);
-    tl.phase = 'hold'; tl.until = performance.now() + 4300;
+    tl.phase = 'hold'; tl.until = performance.now() + 3800 + (Math.min(4, (TIMELINE[k].photos || ['']).length) - 1) * 900;
   };
   const travel = (to, dur) => { tl.from = tl.L; tl.to = to; tl.t0 = performance.now(); tl.dur = dur; tl.phase = 'travel'; };
   tl.skip = () => {
@@ -402,7 +420,7 @@ const go = n => {
   cur = n; const s = scenes[n];
   tl = null; tlDone = true;
   if (s.t === 'tl') {
-    stage.style.background = '#2BD67B';
+    stage.style.background = MONTH_BG[TIMELINE[0].month] || '#2BD67B';
     sceneEl.innerHTML = render.tl();
     document.getElementById('bar').style.width = (n / (scenes.length - 1) * 100) + '%';
     document.getElementById('hint').textContent = `${n + 1} / ${scenes.length}`;
