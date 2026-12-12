@@ -68,6 +68,7 @@ const PEOPLE = [
 ];
 
 // Results from Google Forms (17 votes). Order = order of the ceremony, the last one is the big finale.
+// clip: optional bonus video or photo shown after the results ({ src, caption }).
 // winners: optional, overrides the top vote (used for duos / groups). TEAMS lists who is in a duo or group.
 const TEAMS = {
   'Bára & Andulka': { members: ['Bára', 'Andulka'], sub: 'the kitchen duo' },
@@ -75,14 +76,14 @@ const TEAMS = {
   'Martin & Jakub': { members: ['Martin', 'Jakub'], sub: 'always late, always together' }
 };
 const AWARDS = [
-  { title: "Shot o'Clock", desc: 'always the one ordering the next round', votes: { 'Martin': 14, 'Dominik': 2, 'Big Tomáš (Kabele)': 1 } },
+  { title: "Shot o'Clock", desc: 'always the one ordering the next round', clip: { src: 'photos/clip-martin-fire.mp4', caption: 'Martin, literally on fire.' }, votes: { 'Martin': 14, 'Dominik': 2, 'Big Tomáš (Kabele)': 1 } },
   { title: 'Erasmus Nerd', desc: 'the only one who actually studied', votes: { 'Selina': 5, 'Einosuke': 4, 'Andrea': 3, 'Bára': 2, 'Valeria': 2, 'Miky': 1 } },
   { title: 'Travel Addict', desc: 'more weekends abroad than at home', votes: { 'Dominik': 9, 'Einosuke': 8 } },
   { title: 'Masterchef Erasmus', desc: 'cooked something other than pasta with ketchup', votes: { 'Andrea': 6, 'Bára': 6, 'Big Tomáš (Kabele)': 2, 'Andulka': 2, 'Martin': 1 }, winners: ['Bára & Andulka', 'Andrea'] },
   { title: 'Biggest Glow Up', desc: 'arrived as one person, leaving as another', votes: { 'Einosuke': 6, 'Small Tomáš (Messi)': 3, 'Jakub': 2, 'Zuzana': 2, 'Selina': 1, 'Big Tomáš (Kabele)': 1, 'Dominik': 1, 'Andulka': 1 } },
   { title: 'Revolut Bankrupt', desc: 'survived the last two weeks on other people’s money', votes: { 'Andre': 4, 'Zuzana': 3, 'Small Tomáš (Messi)': 2, 'Andrea': 2, 'Jakub': 1, 'Selina': 1, 'Liuba': 1, 'Martin': 1, 'Miky': 1, 'Andulka': 1 } },
-  { title: 'Karaoke Star', desc: 'the biggest star on the podium', votes: { 'Dominik': 8, 'Valeria': 4, 'Selina': 2, 'Martin': 2, 'Big Tomáš (Kabele)': 1 } },
-  { title: 'Sleeping Beauty', desc: 'fell asleep everywhere: clubs, buses, couches', votes: { 'Big Tomáš (Kabele)': 12, 'Small Tomáš (Messi)': 2, 'Dominik': 2, 'Andre': 1 } },
+  { title: 'Karaoke Star', desc: 'the biggest star on the podium', clip: { src: 'photos/clip-karaoke-dominik.mp4', caption: 'Dominik, live on stage.' }, votes: { 'Dominik': 8, 'Valeria': 4, 'Selina': 2, 'Martin': 2, 'Big Tomáš (Kabele)': 1 } },
+  { title: 'Sleeping Beauty', desc: 'fell asleep everywhere: clubs, buses, couches', clip: { src: 'photos/clip-tomas-sleeping.jpg', caption: 'Big Tomáš, live from the couch.' }, votes: { 'Big Tomáš (Kabele)': 12, 'Small Tomáš (Messi)': 2, 'Dominik': 2, 'Andre': 1 } },
   { title: 'Mr. & Mr. Always Late', desc: 'would show up late even to their own party', votes: { 'Martin & Jakub': 15, 'Selina': 1, 'Andre': 1 } },
   { title: 'Best Host', desc: 'the unofficial Erasmus headquarters', votes: { 'Czechoslovakian place': 14, 'Valeria': 2, 'Einosuke': 1 } },
   { title: 'Biggest Surprise', desc: 'nobody expected who they turned out to be', votes: { 'Miky': 3, 'Einosuke': 2, 'Dominik': 2, 'Zuzana': 2, 'Big Tomáš (Kabele)': 2, 'Andulka': 2, 'Jakub': 1, 'Valeria': 1, 'Andrea': 1, 'Martin': 1 } },
@@ -182,7 +183,7 @@ const sub = n => TEAMS[n] ? TEAMS[n].sub : (person(n).city || '');
 
 const scenes = [{ t: 'intro' }, { t: 'map' }, { t: 'tlTitle' }];
 scenes.push({ t: 'tl' });
-results.forEach((r, i) => ['cat', 'noms', 'drum', 'win', 'res'].forEach(t => scenes.push({ t, i })));
+results.forEach((r, i) => [...['cat', 'noms', 'drum', 'win', 'res'], ...(r.clip ? ['clip'] : [])].forEach(t => scenes.push({ t, i })));
 scenes.push({ t: 'outro' });
 
 const mapSvg = (opts = {}) => {
@@ -297,6 +298,19 @@ const render = {
         <div class="big" style="width:170px;font-size:60px">${counter(x.pct, '%')}</div>
       </div>`).join('')}
       </div></div>`;
+  },
+  clip: i => {
+    const c = results[i].clip, vid = /\.(mp4|webm)$/i.test(c.src);
+    const m = vid ? `<video class="clipv" src="${esc(c.src)}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`
+      : `<img src="${esc(c.src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    return `<div class="card" style="position:absolute;left:300px;top:60px;width:600px;padding:20px 20px 0;border-radius:12px;--r:-3deg;animation:pop .7s cubic-bezier(.2,1.3,.4,1) both">
+        <div style="height:800px;border:4px solid #111;overflow:hidden;background:#111">${m}</div>
+        <div class="hand" style="font-size:30px;padding:14px 4px 18px">${esc(results[i].title)}</div>
+      </div>
+      <div style="position:absolute;left:1000px;right:120px;top:300px">
+        <div class="hand" style="font-size:64px;color:#FFE14D;transform:rotate(-3deg);animation:up .6s .4s both">the evidence:</div>
+        <div class="big" style="font-size:110px;color:#fff;margin-top:24px;animation:up .7s .6s both">${esc(c.caption)}</div>
+      </div>`;
   },
   outro: () => `<div style="position:absolute;inset:0;opacity:.45">${mapSvg({ fast: true })}</div>
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
@@ -487,7 +501,7 @@ const go = n => {
     requestAnimationFrame(tlStart);
     return;
   }
-  stage.style.background = s.t === 'tlTitle' ? '#FF6A2B' : s.t === 'map' || s.t === 'intro' || s.t === 'outro' ? '#2340FF' : s.t === 'drum' ? '#111' : BGS[s.i % BGS.length];
+  stage.style.background = s.t === 'clip' ? '#111' : s.t === 'tlTitle' ? '#FF6A2B' : s.t === 'map' || s.t === 'intro' || s.t === 'outro' ? '#2340FF' : s.t === 'drum' ? '#111' : BGS[s.i % BGS.length];
   sceneEl.innerHTML = render[s.t](s.i);
   const smp = document.getElementById('sample'); if (smp) smp.style.display = s.t === 'map' || s.t === 'outro' ? '' : 'none';
   document.getElementById('bar').style.width = (n / (scenes.length - 1) * 100) + '%';
@@ -501,6 +515,7 @@ const go = n => {
     });
   });
   if (s.t === 'drum') roulette();
+  sceneEl.querySelectorAll('video.clipv').forEach(v => { const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); });
   if (s.t === 'win' && results[s.i].egg) setTimeout(() => { if (cur === n) burst(220, 700); }, 3150);
   if (s.t === 'win') { burst(260); setTimeout(() => burst(160), 450); }
   if (s.t === 'outro') { rain = true; burst(200); }
