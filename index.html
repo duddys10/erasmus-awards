@@ -211,10 +211,10 @@ scenes.push({ t: 'tl' });
 results.forEach((r, i) => [...['cat', 'noms', 'drum', 'win', 'res'], ...(r.clip ? ['clip'] : []), ...(r.toast ? ['toast'] : [])].forEach(t => scenes.push({ t, i })));
 // Group photo at the end, then the 'wait, that's not right' version. Marks: face position and label position in the photo (1320 × 717).
 const GROUP = { photo: 'photos/group.jpg', w: 1320, h: 717, marks: [
-  { x: 306, y: 138, label: 'left us on read', lx: 230, ly: 40 },
-  { x: 409, y: 205, label: 'half ghosted', lx: 470, ly: 95, half: true },
+  { x: 306, y: 138, label: 'ghosted us', lx: 230, ly: 40 },
+  { x: 409, y: 205, label: 'went home', lx: 470, ly: 95, half: true },
   { x: 796, y: 205, label: 'ghosted us', lx: 700, ly: 70 },
-  { x: 866, y: 242, label: 'last seen: october', lx: 1060, ly: 430 }
+  { x: 866, y: 242, label: 'ghosted us', lx: 1060, ly: 430 }
 ] };
 scenes.push({ t: 'group' }, { t: 'groupx' });
 scenes.push({ t: 'outro' });
