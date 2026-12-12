@@ -5,8 +5,8 @@ Full-screen award ceremony for our Erasmus farewell party, made for a projector.
 **Live:** https://duddys10.github.io/erasmus-awards/
 
 ## Controls
-- `Space` / `→` next · `←` back · `F` fullscreen · click to advance
-- During the semester timeline, `Space` skips ahead
+- `Space` / `→` next · `←` back · `G` jump to any slide · `F` fullscreen · click to advance
+- In the semester timeline, `→` skips to the next moment and `←` flies back to the previous one
 
 ## Editing
 All data is at the top of the script in `index.html`:
