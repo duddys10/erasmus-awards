@@ -179,7 +179,7 @@ const results = AWARDS.map(a => {
   return { ...a, list, winners, nominees };
 });
 const fitPx = (name, width, max) => Math.min(max, Math.round(width / (name.length * .5)));
-const sub = n => TEAMS[n] ? TEAMS[n].sub : (person(n).city || '');
+const sub = n => TEAMS[n] ? TEAMS[n].sub : '';
 
 const scenes = [{ t: 'intro' }, { t: 'map' }, { t: 'tlTitle' }];
 scenes.push({ t: 'tl' });
@@ -280,7 +280,7 @@ const render = {
     <div style="position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:60px">
       ${names.map((n, j) => `<div class="card" style="padding:50px 80px 46px;text-align:center;--r:${j % 2 ? 2 : -2}deg;animation:pop .9s ${.1 + j * .2}s cubic-bezier(.2,1.4,.4,1) both">
         ${r.egg && r.egg.name === n ? eggAvatar(r.egg.photo, 300) : avatar(n, 300, i + j)}
-        <div class="big" style="font-size:${fitPx(n, names.length > 1 ? 640 : 1300, names.length > 1 ? 100 : 140)}px;margin-top:26px">${esc(n)}</div>${TEAMS[n] ? `<div class="hand" style="font-size:34px;margin-top:10px">${esc(TEAMS[n].sub)}</div>` : ''}
+        <div class="big" style="font-size:${fitPx(n, names.length > 1 ? 640 : 1300, names.length > 1 ? 100 : 140)}px;margin-top:26px;${r.egg && r.egg.name === n ? 'opacity:0;animation:up .6s 3.3s forwards' : ''}">${esc(n)}</div>${TEAMS[n] ? `<div class="hand" style="font-size:34px;margin-top:10px">${esc(TEAMS[n].sub)}</div>` : ''}
       </div>`).join('')}
     </div>
     <div class="hand" style="position:absolute;right:${names.length > 1 ? 120 : 360}px;top:250px;font-size:64px;background:#FFE14D;border:5px solid #111;padding:6px 28px;transform:rotate(12deg);animation:pop .6s .9s both;--r:12deg">${names.length > 1 ? "it's a tie!" : 'winner!'}</div>`;
@@ -356,7 +356,7 @@ const polaroid = (m, k) => {
     <div class="tape" style="transform:rotate(${-tilt * 1.6}deg)"></div>
     <div class="card" style="border-radius:10px;padding:22px 22px 0">
       <div style="position:relative;height:410px;border:4px solid #111;overflow:hidden"><div class="photo" style="width:100%;height:100%">${photoBox(ph[0])}</div><div class="flash"></div></div>
-      <div style="padding:18px 6px 24px"><div class="big lab" style="font-size:48px;line-height:1">${esc(m.label)}</div><div class="hand cap" style="font-size:29px;margin-top:10px;white-space:nowrap">${esc(m.caption)}</div></div>
+      <div style="padding:18px 6px 24px"><div class="big lab" style="font-size:48px;line-height:1">${esc(m.label)}</div><div class="hand cap" style="font-size:29px;line-height:1.15;margin-top:10px">${esc(m.caption)}</div></div>
     </div>
     <div class="stamp">${esc(m.date.toUpperCase()).replace(' ', '<br>')}</div>
     ${extras}
