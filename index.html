@@ -77,13 +77,13 @@ const AWARDS = [
   { title: 'Erasmus person of the year', votes: { 'Jakub': 13, 'Aoife': 12, 'Lucía': 9 } }
 ];
 // Timeline of the semester. photos: list of paths like 'photos/03-pregame-1.jpg' ('' = empty placeholder).
-// 'text:...' shows words instead of a photo. The first photo is the big polaroid, the others fan out next to it (max 4).
+// 'text:...' shows words instead of a photo, .mp4 plays as a muted looping video. The first photo is the big polaroid, the others fan out next to it (max 4).
 const TIMELINE = [
   { date: '24 Aug', month: 'August',    label: 'We landed',                    caption: 'orientation week: strangers, slowly',        photos: ['text:no photos.\nwe were\nstill shy.'] },
   { date: '25 Aug', month: 'August',    label: 'First night out',              caption: 'the first of many',                          photos: ['photos/02-first-night-out.jpg'] },
   { date: '26 Aug', month: 'August',    label: 'First party',                  caption: 'it all started with a pregame at ours',      photos: ['photos/03-first-party-1.jpg', 'photos/03-first-party-2.jpg'] },
   { date: '29 Aug', month: 'August',    label: 'Trip to Vilnius',              caption: 'our first trip together',                    photos: ['', ''] },
-  { date: '1 Sep',  month: 'September', label: 'International night',          caption: 'we presented our countries. then karaoke.', photos: ['', '', ''] },
+  { date: '1 Sep',  month: 'September', label: 'International night',          caption: 'we presented our countries. then karaoke.', photos: ['photos/05-international-night.jpg', 'photos/05-karaoke.mp4'] },
   { date: '12 Sep', month: 'September', label: 'Pride & ESN barbecue',         caption: 'sun, sausages and rainbows',                 photos: ['', ''] },
   { date: '27 Sep', month: 'September', label: 'Žalgiris game',                caption: 'louder than any party',                      photos: [''] },
   { date: '20 Oct', month: 'October',   label: 'Supplies from home',           caption: 'imported by Jakub & Martin',                 photos: [''] },
@@ -274,6 +274,7 @@ const DOODLES = [
 ];
 const photoBox = src => src === 'tonight' || src.startsWith('text:')
   ? `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;background:#111;color:#FFE14D;padding:30px"><div class="big" style="font-size:64px;line-height:1;white-space:pre-line">${src === 'tonight' ? 'this one\nwe take\ntogether.' : esc(src.slice(5))}</div></div>`
+  : /\.(mp4|webm)$/i.test(src) ? `<video src="${esc(src)}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`
   : src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
   : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:repeating-linear-gradient(135deg,#e9e6df 0 22px,#dedad1 22px 44px);color:#6b675e;font-size:22px;font-weight:700"><div style="width:84px;height:64px;border:5px solid #6b675e;border-radius:14px;position:relative"><div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:5px solid #6b675e;border-radius:50%"></div></div>photo</div>`;
 const polaroid = (m, k) => {
